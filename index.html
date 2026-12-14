@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mrs. GREEN APPLE App</title>
+<meta name="claude:search" content="A scrollable phone app prototype for a Mrs. GREEN APPLE fan page, made only from three finished app screen designs: home, band and member. The 1080 by 1920 phone screen scrolls vertically with the top bar and bottom tab bar fixed; tapping HOME, BAND, MEMBER or NEWS in the tab bar or the BAND and MEMBER cards switches screens. Also: mobile app mock-up, fan app.">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #E4E9DB; overflow: hidden; }
+
+  /* 앱 화면 1080×1920(9:16)을 비율 그대로 창 안에 맞추기 */
+  #phone { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; background: #F2EEE3; }
+
+  /* 화면 전환: 이미지는 그대로, 투명도만 바뀜 */
+  .page { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s; }
+  .page.show { opacity: 1; visibility: visible; transition: opacity .5s ease; }
+
+  /* 세로 스크롤 영역 (스크롤바는 숨김) */
+  .scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .content { position: relative; width: 1080px; }
+  .content > img { width: 1080px; display: block; user-select: none; -webkit-user-drag: none; }
+
+  /* 위아래 고정 바: 같은 이미지에서 잘라낸 부분 그대로 */
+  .fixed { position: absolute; left: 0; width: 1080px; background-repeat: no-repeat; background-size: 1080px auto; z-index: 3; }
+  .top { top: 0; height: 98px; background-image: url(img/member.jpg); background-position: 0 0; }
+  .tab { bottom: 0; height: 103px; display: flex; }
+  .tab button { flex: 1; }
+
+  /* 이미지 위의 투명한 클릭 영역 */
+  button { background: transparent; border: 0; padding: 0; cursor: pointer; }
+  .hit { position: absolute; }
+
+  @media (prefers-reduced-motion: reduce) { .page, .page.show { transition: none; } }
+</style>
+</head>
+<body>
+<div id="phone">
+
+  <section class="page show" id="home">
+    <div class="scroll"><div class="content">
+      <img src="img/home.jpg" alt="앱 HOME 화면">
+      <button class="hit" data-go="band"   style="left:50px; top:992px; width:468px; height:220px" aria-label="BAND 화면으로"></button>
+      <button class="hit" data-go="member" style="left:562px; top:992px; width:468px; height:220px" aria-label="MEMBER 화면으로"></button>
+    </div></div>
+    <div class="fixed tab" style="background-image:url(img/home.jpg); background-position:0 -2355px">
+      <button data-go="home" aria-label="HOME"></button><button data-go="band" aria-label="BAND"></button><button data-go="member" aria-label="MEMBER"></button><button data-go="news" aria-label="NEWS"></button>
+    </div>
+  </section>
+
+  <section class="page" id="band">
+    <div class="scroll"><div class="content">
+      <img src="img/band.jpg" alt="앱 BAND 화면">
+    </div></div>
+    <div class="fixed tab" style="height:101px; background-image:url(img/band.jpg); background-position:0 -2357px">
+      <button data-go="home" aria-label="HOME"></button><button data-go="band" aria-label="BAND"></button><button data-go="member" aria-label="MEMBER"></button><button data-go="news" aria-label="NEWS"></button>
+    </div>
+  </section>
+
+  <section class="page" id="member">
+    <div class="scroll"><div class="content">
+      <img src="img/member.jpg" alt="앱 MEMBER 화면">
+    </div></div>
+    <div class="fixed tab" style="height:100px; background-image:url(img/member.jpg); background-position:0 -2358px">
+      <button data-go="home" aria-label="HOME"></button><button data-go="band" aria-label="BAND"></button><button data-go="member" aria-label="MEMBER"></button><button data-go="news" aria-label="NEWS"></button>
+    </div>
+  </section>
+
+  <!-- 상단 바 (세 화면 공통, MEMBER 화면의 바 그대로) : 누르면 HOME -->
+  <button class="fixed top" data-go="home" aria-label="HOME으로"></button>
+
+</div>
+
+<script>
+{
+  const phone = document.getElementById('phone');
+  function fit() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const s = Math.min(w / 1080, h / 1920);
+    phone.style.transform = 'translate(' + (w - 1080 * s) / 2 + 'px,' + (h - 1920 * s) / 2 + 'px) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  const NEWS_TOP = 1270;   // HOME 화면에서 NEWS 제목이 있는 높이
+  function go(name) {
+    const target = name === 'news' ? 'home' : name;
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('show', p.id === target));
+    const sc = document.querySelector('#' + target + ' .scroll');
+    sc.scrollTo({ top: name === 'news' ? NEWS_TOP : 0, behavior: name === 'news' ? 'smooth' : 'auto' });
+  }
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+}
+</script>
+</body>
+</html>
